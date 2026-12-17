@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내 위치 날씨 - 실시간 로케이션 날씨 앱</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-clear-day">
+  <div class="bg-orb orb-1" aria-hidden="true"></div>
+  <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            <circle cx="12" cy="12" r="4"/>
+          </svg>
+        </span>
+        <div>
+          <h1>내 위치 날씨</h1>
+          <p class="subtitle">브라우저 GPS 기반 실시간 기상 정보</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search-box">
+          <input
+            type="search"
+            id="city-search"
+            placeholder="도시 검색 (예: 서울, 부산, 도쿄)"
+            autocomplete="off"
+            aria-label="도시 검색"
+          />
+          <button id="search-btn" type="button" class="icon-btn" title="검색" aria-label="도시 검색 실행">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m20 20-3.5-3.5"/>
+            </svg>
+          </button>
+          <ul id="search-results" class="search-results hidden" role="listbox" aria-label="도시 검색 결과"></ul>
+        </div>
+
+        <button id="locate-btn" type="button" class="primary-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Z"/>
+            <circle cx="12" cy="9" r="2.5"/>
+          </svg>
+          <span>내 위치</span>
+        </button>
+
+        <button id="unit-toggle" type="button" class="unit-btn" aria-label="온도 단위 전환">°C</button>
+
+        <button id="refresh-btn" type="button" class="icon-btn" title="새로고침" aria-label="날씨 새로고침">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <path d="M21 3v6h-6"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite">
+      <div class="status-content">
+        <span id="status-spinner" class="spinner hidden" aria-hidden="true"></span>
+        <span id="status-text"></span>
+      </div>
+      <div id="quick-cities" class="quick-cities hidden">
+        <span>빠른 선택:</span>
+        <button type="button" class="chip" data-lat="37.5665" data-lon="126.9780" data-name="서울">서울</button>
+        <button type="button" class="chip" data-lat="35.1796" data-lon="129.0756" data-name="부산">부산</button>
+        <button type="button" class="chip" data-lat="33.4996" data-lon="126.5312" data-name="제주">제주</button>
+        <button type="button" class="chip" data-lat="35.6762" data-lon="139.6503" data-name="도쿄">도쿄</button>
+      </div>
+    </div>
+
+    <main id="weather-main" class="dashboard hidden">
+      <section class="hero-card glass">
+        <div class="hero-top">
+          <div>
+            <div class="location-row">
+              <h2 id="location-name">--</h2>
+              <span id="location-source" class="badge">GPS</span>
+            </div>
+            <p id="location-coords" class="coords">--</p>
+            <p id="updated-at" class="updated-at">업데이트: --</p>
+          </div>
+          <div id="current-icon" class="hero-icon" aria-hidden="true"></div>
+        </div>
+
+        <div class="hero-temp-row">
+          <div class="temp-display">
+            <span id="current-temp" class="temp-value">--</span>
+            <span id="current-unit" class="temp-unit">°C</span>
+          </div>
+          <div class="condition-meta">
+            <p id="weather-desc" class="weather-desc">--</p>
+            <p id="feels-like" class="feels-like">체감 --</p>
+            <p id="today-range" class="today-range">최고 -- / 최저 --</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="metrics-grid" aria-label="상세 기상 지표">
+        <article class="metric-card glass">
+          <span class="metric-label">습도</span>
+          <strong id="metric-humidity" class="metric-value">--%</strong>
+          <span id="metric-humidity-note" class="metric-note">쾌적도 확인 중</span>
+        </article>
+        <article class="metric-card glass">
+          <span class="metric-label">풍속</span>
+          <strong id="metric-wind" class="metric-value">-- km/h</strong>
+          <span id="metric-wind-dir" class="metric-note">풍향 --</span>
+        </article>
+        <article class="metric-card glass">
+          <span class="metric-label">강수량 / 확률</span>
+          <strong id="metric-precip" class="metric-value">-- mm</strong>
+          <span id="metric-precip-prob" class="metric-note">강수확률 --%</span>
+        </article>
+        <article class="metric-card glass">
+          <span class="metric-label">자외선 지수</span>
+          <strong id="metric-uv" class="metric-value">--</strong>
+          <span id="metric-uv-note" class="metric-note">--</span>
+        </article>
+        <article class="metric-card glass">
+          <span class="metric-label">기압</span>
+          <strong id="metric-pressure" class="metric-value">-- hPa</strong>
+          <span class="metric-note">해면 기압</span>
+        </article>
+        <article class="metric-card glass">
+          <span class="metric-label">일출 / 일몰</span>
+          <strong id="metric-sun" class="metric-value">-- / --</strong>
+          <span class="metric-note">현지 시각 기준</span>
+        </article>
+      </section>
+
+      <section class="hourly-card glass">
+        <div class="section-header">
+          <h3>시간별 예보 (24시간)</h3>
+          <span class="section-sub">좌우로 스크롤하여 확인</span>
+        </div>
+        <div id="hourly-list" class="hourly-list"></div>
+      </section>
+
+      <section class="daily-card glass">
+        <div class="section-header">
+          <h3>주간 예보 (7일)</h3>
+          <span class="section-sub">최저 · 최고 기온 범위</span>
+        </div>
+        <div id="daily-list" class="daily-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="app-footer">
+    <p>위치 정보: Browser Geolocation API · 기상 데이터: Open-Meteo</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
