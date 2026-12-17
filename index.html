@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>내 위치 날씨 - 실시간 로케이션 날씨 앱</title>
+  <title>대한민국 공식 행정구역 기반 날씨 · 생활기상 대시보드</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="theme-clear-day">
@@ -20,8 +20,8 @@
           </svg>
         </span>
         <div>
-          <h1>내 위치 날씨</h1>
-          <p class="subtitle">브라우저 GPS 기반 실시간 기상 정보</p>
+          <h1>내 위치 날씨 · 생활기상</h1>
+          <p id="dataset-summary" class="subtitle">공식 행정구역·평년기후·대기질 기준 데이터 로딩 중...</p>
         </div>
       </div>
 
@@ -30,17 +30,17 @@
           <input
             type="search"
             id="city-search"
-            placeholder="도시 검색 (예: 서울, 부산, 도쿄)"
+            placeholder="시·구·동 검색 (예: 수원, 강남, 서현1동)"
             autocomplete="off"
-            aria-label="도시 검색"
+            aria-label="대한민국 행정구역 검색"
           />
-          <button id="search-btn" type="button" class="icon-btn" title="검색" aria-label="도시 검색 실행">
+          <button id="search-btn" type="button" class="icon-btn" title="검색" aria-label="지역 검색">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="7"/>
               <path d="m20 20-3.5-3.5"/>
             </svg>
           </button>
-          <ul id="search-results" class="search-results hidden" role="listbox" aria-label="도시 검색 결과"></ul>
+          <ul id="search-results" class="search-results hidden" role="listbox" aria-label="지역 검색 결과"></ul>
         </div>
 
         <button id="locate-btn" type="button" class="primary-btn">
@@ -62,6 +62,25 @@
       </div>
     </header>
 
+    <section class="region-picker glass" aria-label="대한민국 공식 행정구역 직접 선택">
+      <div class="picker-title">
+        <span class="picker-badge">적재 데이터</span>
+        <span>행정구역 직접 선택 (총 3,559개 읍·면·동)</span>
+      </div>
+      <div class="picker-selects">
+        <select id="select-sido" aria-label="시도 선택">
+          <option value="">시·도 선택</option>
+        </select>
+        <select id="select-sgg" aria-label="시군구 선택" disabled>
+          <option value="">시·군·구 선택</option>
+        </select>
+        <select id="select-dong" aria-label="읍면동 선택" disabled>
+          <option value="">읍·면·동 선택</option>
+        </select>
+        <button id="apply-region-btn" type="button" class="secondary-btn" disabled>조회</button>
+      </div>
+    </section>
+
     <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite">
       <div class="status-content">
         <span id="status-spinner" class="spinner hidden" aria-hidden="true"></span>
@@ -69,10 +88,10 @@
       </div>
       <div id="quick-cities" class="quick-cities hidden">
         <span>빠른 선택:</span>
-        <button type="button" class="chip" data-lat="37.5665" data-lon="126.9780" data-name="서울">서울</button>
-        <button type="button" class="chip" data-lat="35.1796" data-lon="129.0756" data-name="부산">부산</button>
-        <button type="button" class="chip" data-lat="33.4996" data-lon="126.5312" data-name="제주">제주</button>
-        <button type="button" class="chip" data-lat="35.6762" data-lon="139.6503" data-name="도쿄">도쿄</button>
+        <button type="button" class="chip" data-sido="서울특별시" data-sgg="종로구" data-dong="사직동">서울 종로</button>
+        <button type="button" class="chip" data-sido="경기도" data-sgg="수원시팔달구" data-dong="행궁동">수원 팔달</button>
+        <button type="button" class="chip" data-sido="부산광역시" data-sgg="해운대구" data-dong="우1동">부산 해운대</button>
+        <button type="button" class="chip" data-sido="제주특별자치도" data-sgg="제주시" data-dong="이도1동">제주</button>
       </div>
     </div>
 
@@ -84,6 +103,7 @@
               <h2 id="location-name">--</h2>
               <span id="location-source" class="badge">GPS</span>
             </div>
+            <p id="location-meta" class="coords">행정코드: -- · 기상청 격자: --</p>
             <p id="location-coords" class="coords">--</p>
             <p id="updated-at" class="updated-at">업데이트: --</p>
           </div>
@@ -107,17 +127,17 @@
         <article class="metric-card glass">
           <span class="metric-label">습도</span>
           <strong id="metric-humidity" class="metric-value">--%</strong>
-          <span id="metric-humidity-note" class="metric-note">쾌적도 확인 중</span>
+          <span id="metric-humidity-note" class="metric-note">--</span>
         </article>
         <article class="metric-card glass">
-          <span class="metric-label">풍속</span>
+          <span class="metric-label">풍속 / 풍향</span>
           <strong id="metric-wind" class="metric-value">-- km/h</strong>
-          <span id="metric-wind-dir" class="metric-note">풍향 --</span>
+          <span id="metric-wind-dir" class="metric-note">--</span>
         </article>
         <article class="metric-card glass">
           <span class="metric-label">강수량 / 확률</span>
           <strong id="metric-precip" class="metric-value">-- mm</strong>
-          <span id="metric-precip-prob" class="metric-note">강수확률 --%</span>
+          <span id="metric-precip-prob" class="metric-note">--</span>
         </article>
         <article class="metric-card glass">
           <span class="metric-label">자외선 지수</span>
@@ -125,15 +145,69 @@
           <span id="metric-uv-note" class="metric-note">--</span>
         </article>
         <article class="metric-card glass">
-          <span class="metric-label">기압</span>
+          <span class="metric-label">해면 기압</span>
           <strong id="metric-pressure" class="metric-value">-- hPa</strong>
-          <span class="metric-note">해면 기압</span>
+          <span class="metric-note">기상 관측 기준</span>
         </article>
         <article class="metric-card glass">
           <span class="metric-label">일출 / 일몰</span>
           <strong id="metric-sun" class="metric-value">-- / --</strong>
           <span class="metric-note">현지 시각 기준</span>
         </article>
+      </section>
+
+      <section class="air-card glass">
+        <div class="section-header">
+          <h3>실시간 대기질 · 환경부 기준</h3>
+          <span id="air-overall-badge" class="grade-pill">--</span>
+        </div>
+        <div class="air-grid">
+          <div class="air-item">
+            <span class="air-name">미세먼지 (PM10)</span>
+            <strong id="air-pm10" class="air-val">-- ㎍/㎥</strong>
+            <span id="air-pm10-grade" class="grade-pill small">--</span>
+          </div>
+          <div class="air-item">
+            <span class="air-name">초미세먼지 (PM2.5)</span>
+            <strong id="air-pm25" class="air-val">-- ㎍/㎥</strong>
+            <span id="air-pm25-grade" class="grade-pill small">--</span>
+          </div>
+          <div class="air-item">
+            <span class="air-name">오존 (O₃)</span>
+            <strong id="air-o3" class="air-val">-- ㎍/㎥</strong>
+            <span id="air-o3-grade" class="grade-pill small">--</span>
+          </div>
+          <div class="air-item">
+            <span class="air-name">이산화질소 (NO₂)</span>
+            <strong id="air-no2" class="air-val">-- ㎍/㎥</strong>
+            <span class="air-sub">실시간 관측</span>
+          </div>
+        </div>
+        <p id="air-advice" class="advice-line">--</p>
+      </section>
+
+      <section class="guide-card glass">
+        <div class="section-header">
+          <h3>기온별 옷차림 · 생활기상 가이드</h3>
+          <span id="outfit-label" class="badge">--</span>
+        </div>
+        <div class="guide-body">
+          <p class="guide-items"><strong>추천 복장:</strong> <span id="outfit-items">--</span></p>
+          <p id="outfit-tip" class="guide-tip">--</p>
+          <p id="uv-advice" class="guide-tip">--</p>
+        </div>
+      </section>
+
+      <section class="climate-card glass">
+        <div class="section-header">
+          <h3 id="climate-title">평년 기후 비교 (2021~2025 5년 평균)</h3>
+          <span id="climate-diff-badge" class="badge">--</span>
+        </div>
+        <div class="climate-summary">
+          <p id="climate-compare-text">--</p>
+          <p id="climate-precip-text" class="coords">--</p>
+        </div>
+        <div id="climate-bars" class="climate-bars" aria-label="월별 평년 기온"></div>
       </section>
 
       <section class="hourly-card glass">
@@ -155,7 +229,7 @@
   </div>
 
   <footer class="app-footer">
-    <p>위치 정보: Browser Geolocation API · 기상 데이터: Open-Meteo</p>
+    <p>적재 데이터: 통계청·행정안전부 행정구역(2026-10-01) · ERA5 5년 평년기후 · 환경부/기상청 기준표 · 실시간: Open-Meteo</p>
   </footer>
 
   <script src="app.js"></script>
